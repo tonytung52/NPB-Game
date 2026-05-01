@@ -1,0 +1,222 @@
+# NPB-Game
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NPB Game Center | 即時賽況</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+--bg:#0b0c10;
+--card:#1f2833;
+--text:#fff;
+--accent:#e50914;
+}
+
+body{
+margin:0;
+font-family:sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+
+/* Navbar */
+.nav{
+display:flex;
+justify-content:space-between;
+padding:15px 25px;
+background:#111;
+position:sticky;
+top:0;
+}
+
+.toggle{cursor:pointer}
+
+/* Scoreboard */
+.scoreboard{
+display:flex;
+justify-content:space-around;
+padding:20px;
+background:#111;
+border-bottom:3px solid var(--accent);
+}
+
+.score{
+font-size:3rem;
+font-weight:bold;
+transition:.3s;
+}
+
+/* Container */
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+/* Cards */
+.card{
+background:var(--card);
+padding:20px;
+margin:20px 0;
+border-radius:10px;
+}
+
+/* Grid */
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+@media(max-width:768px){
+.grid{grid-template-columns:1fr;}
+}
+
+/* Live log */
+.log{
+height:200px;
+overflow:auto;
+font-size:.9rem;
+}
+
+/* Fade */
+.fade{opacity:0; transform:translateY(30px); transition:.6s;}
+.fade.show{opacity:1; transform:translateY(0);}
+
+/* Light mode */
+.light{
+--bg:#f4f4f4;
+--card:#fff;
+--text:#000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+<div>NPB GAME CENTER</div>
+<div class="toggle" onclick="toggleTheme()">🌙</div>
+</div>
+
+<!-- Scoreboard -->
+<div class="scoreboard">
+<div>
+<p>火腿</p>
+<div id="scoreA" class="score">0</div>
+</div>
+
+<div>LIVE</div>
+
+<div>
+<p>歐力士</p>
+<div id="scoreB" class="score">0</div>
+</div>
+</div>
+
+<div class="container">
+
+<!-- Win Probability -->
+<div class="card fade">
+<h2>勝率預測</h2>
+<canvas id="winChart"></canvas>
+</div>
+
+<!-- Players -->
+<div class="grid">
+
+<div class="card fade">
+<h3>古林睿煬</h3>
+<canvas id="p1"></canvas>
+</div>
+
+<div class="card fade">
+<h3>Espinoza</h3>
+<canvas id="p2"></canvas>
+</div>
+
+</div>
+
+<!-- Play by Play -->
+<div class="card fade">
+<h2>Play-by-Play</h2>
+<div id="log" class="log"></div>
+</div>
+
+</div>
+
+<script>
+
+// Theme
+function toggleTheme(){
+document.body.classList.toggle('light');
+}
+
+// Fake Live Score
+let a=0,b=0;
+setInterval(()=>{
+if(Math.random()>0.7){
+a++;
+document.getElementById("scoreA").innerText=a;
+addLog("火腿得分！");
+}
+if(Math.random()>0.8){
+b++;
+document.getElementById("scoreB").innerText=b;
+addLog("歐力士得分！");
+}
+},3000);
+
+// Play log
+function addLog(text){
+const log=document.getElementById("log");
+const t=new Date().toLocaleTimeString();
+log.innerHTML = `<div>[${t}] ${text}</div>` + log.innerHTML;
+}
+
+// Win probability chart
+const winChart=new Chart(document.getElementById('winChart'),{
+type:'line',
+data:{
+labels:["1","2","3","4","5","6","7","8","9"],
+datasets:[{
+label:"火腿勝率%",
+data:[50,55,60,58,65,70,75,80,85]
+}]
+}
+});
+
+// Player charts
+new Chart(document.getElementById('p1'),{
+type:'radar',
+data:{
+labels:["球速","控球","變化球","壓制力"],
+datasets:[{data:[95,85,90,92]}]
+}
+});
+
+new Chart(document.getElementById('p2'),{
+type:'radar',
+data:{
+labels:["球速","控球","變化球","壓制力"],
+datasets:[{data:[88,95,93,97]}]
+}
+});
+
+// Scroll animation
+const obs=new IntersectionObserver(e=>{
+e.forEach(x=>{
+if(x.isIntersecting)x.target.classList.add('show');
+});
+});
+document.querySelectorAll('.fade').forEach(el=>obs.observe(el));
+
+</script>
+
+</body>
+</html>
